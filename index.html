@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WORD CONNECT - 500+ Riječi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            padding-bottom: 100px;
+        }
+
+        body.bonus-phase {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        h1 { font-size: 1.2rem; margin-bottom: 5px; }
+
+        .game-info {
+            background: rgba(255,215,0,0.2);
+            border: 2px solid #ffd700;
+            color: #ffd700;
+            text-align: center;
+            padding: 8px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .qr-section {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .qr-section:active {
+            transform: scale(0.98);
+        }
+
+        .qr-code {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 10px;
+            pointer-events: none;
+        }
+
+        .qr-code img {
+            width: 150px;
+            height: 150px;
+            display: block;
+        }
+
+        .qr-text {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            color: #ffd700;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .qr-subtext {
+            font-size: 0.7rem;
+            margin-top: 4px;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .start-section {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .continue-section {
+            background: rgba(46, 213, 115, 0.3);
+            border: 2px solid #2ed573;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            text-align: center;
+            color: white;
+        }
+
+        .continue-section h3 {
+            color: #2ed573;
+            margin-bottom: 10px;
+        }
+
+        .continue-stats {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .start-section button, .continue-section button {
+            background: #2ed573;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .btn-new {
+            background: #ffa502 !important;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.8rem;
+            font-weight: bold;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .stat-box { text-align: center; }
+        .stat-label { font-size: 0.65rem; opacity: 0.8; display: block; }
+
+        .timer-box {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .timer {
+            font-size: 1.3rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        #wordBox {
+            background: white;
+            padding: 12px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: bold;
+            letter-spacing: 6px;
+            margin-bottom: 8px;
+            min-height: 55px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .category-tag {
+            text-align: center;
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        body.bonus-phase .category-tag {
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        #hint {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            font-style: italic;
+            font-size: 0.85rem;
+            min-height: 35px;
+        }
+
+        .circle-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        body.bonus-phase .circle-container {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .letter-btn {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid white;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            transition: all 0.15s;
+            z-index: 10;
+        }
+
+        body.bonus-phase .letter-btn {
+            border-color: #ffd700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .letter-btn:active { transform: translate(-50%, -50%) scale(0.9); }
+        .letter-btn.selected {
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: white;
+            border-color: #ffd700;
+            transform: translate(-50%, -50%) scale(1.15);
+        }
+
+        body.bonus-phase .letter-btn.selected {
+            background: linear-gradient(145deg, #f5576c, #f093fb);
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .controls {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+        }
+
+        body.bonus-phase button {
+            color: #f5576c;
+        }
+
+        .btn-check { background: #2ed573; color: white; }
+        .btn-shuffle { background: #ffa502; color: white; }
+
+        .success { background: #2ed573 !important; color: white !important; }
+        .error { background: #ff4757 !important; color: white !important; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal.show { display: flex; }
+
+        .modal h2 { font-size: 2rem; margin-bottom: 10px; color: #2ed573; }
+
+        .bonus-info {
+            background: rgba(46, 213, 115, 0.3);
+            border: 2px solid #2ed573;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+            max-width: 90%;
+        }
+
+        .bonus-info h3 {
+            color: #2ed573;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .bonus-info ul {
+            padding-left: 20px;
+            font-size: 0.9rem;
+        }
+
+        .bonus-info li {
+            margin-bottom: 5px;
+        }
+
+        .btn-bonus {
+            background: #2ed573;
+            color: white;
+            margin: 5px;
+            padding: 15px 30px;
+            font-size: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2ed573;
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 400px) {
+            .circle-container { width: 240px; height: 240px; }
+            .letter-btn { width: 45px; height: 45px; font-size: 1.1rem; }
+            #wordBox { font-size: 1.3rem; letter-spacing: 4px; }
+            .qr-code img { width: 120px; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🔗 WORD CONNECT</h1>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <div class="game-info">
+        📊 FAZA 1: 15 NIVOA (150 RIJEČI)<br>
+        🎁 BONUS: +35 NIVOA (350+ RIJEČI) NAKON FAZE 1
+    </div>
+
+    <div class="qr-section" onclick="window.location.href='https://www.appcreator24.com/app3910535-s3ufzh'">
+        <div>📲 PREUZMI APLIKACIJU</div>
+        <div class="qr-code">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://www.appcreator24.com/app3910535-s3ufzh" alt="QR Code">
+        </div>
+        <div class="qr-text">KLIKNI OVDJE ZA PREUZIMANJE</div>
+        <div class="qr-subtext">www.appcreator24.com/app3910535-s3ufzh</div>
+    </div>
+
+    <div class="start-section" id="startSection">
+        <button onclick="startGame()">▶ ZAPOČNI IGRU</button>
+    </div>
+
+    <div class="continue-section" id="continueSection" style="display:none;">
+        <h3>👋 DOBRODOŠLI NAZAD!</h3>
+        <div class="continue-stats">
+            <div>Nivo: <span id="savedLevel">-</span> | Skor: <span id="savedScore">-</span></div>
+        </div>
+        <button onclick="continueGame()">▶ NASTAVI IGRU</button>
+        <br>
+        <button class="btn-new" onclick="startNewGame()">🔄 NOVA IGRA</button>
+    </div>
+
+    <div class="timer-box" id="wordTimerBox" style="display:none;">
+        <div>Riječ: <span class="timer" id="wordTimer">00:00</span></div>
+    </div>
+
+    <div class="stats" id="gameStats" style="display:none;">
+        <div class="stat-box">
+            <span class="stat-label">SKOR</span>
+            <span id="score">0</span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-label">NIVO</span>
+            <span id="level">1</span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-label">RIJEČ</span>
+            <span id="wordCount">1/10</span>
+        </div>
+    </div>
+
+    <div class="category-tag" id="category">-</div>
+    <div id="wordBox"></div>
+    <div id="hint">Pritisni START da počneš!</div>
+
+    <div class="circle-container" id="container">
+        <canvas id="canvas"></canvas>
+        <div id="buttons"></div>
+    </div>
+
+    <div class="controls" id="gameControls" style="display:none;">
+        <button class="btn-shuffle" onclick="shuffleLetters()">🔀 MIJEŠAJ</button>
+        <button onclick="undo()">↩ PONIŠTI</button>
+        <button class="btn-check" onclick="check()">✓ PROVJERI</button>
+        <button onclick="reset()">✕ OBRIŠI</button>
+    </div>
+
+    <!-- MODAL ZA KRAJ FAZE 1 -->
+    <div class="modal" id="phase1CompleteModal">
+        <div style="font-size: 4rem; margin-bottom: 10px;">🎉</div>
+        <h2>FAZA 1 ZAVRŠENA!</h2>
+        
+        <div class="bonus-info">
+            <h3>🎁 ŠTA SADA SLIJEDI?</h3>
+            <ul>
+                <li>✅ <strong>35 novih nivoa</strong> (350+ riječi)</li>
+                <li>✅ Nove kategorije: Sport, Filmovi, Nauka...</li>
+                <li>✅ Teže riječi i izazovi</li>
+                <li>✅ Nova boja teme!</li>
+            </ul>
+        </div>
+
+        <button class="btn-bonus" onclick="unlockBonus()">🎮 OTVORI BONUS NIVOE</button>
+    </div>
+
+    <!-- MODAL ZA KRAJ SVIH NIVOA -->
+    <div class="modal" id="gameCompleteModal">
+        <div style="font-size: 4rem; margin-bottom: 10px;">🏆</div>
+        <h2>ČESTITAMO!</h2>
+        <h3>Prešli ste sve nivoe!</h3>
+        
+        <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin: 20px 0;">
+            <div style="font-size: 1.5rem; margin-bottom: 10px;">⭐ UKUPNI SKOR</div>
+            <div style="font-size: 2.5rem; color: #ffd700; font-weight: bold;" id="finalScore">0</div>
+        </div>
+
+        <button onclick="location.reload()" style="background: #2ed573; color: white; padding: 15px 30px; font-size: 1rem;">🔄 IGRAJ PONOVO</button>
+    </div>
+
+    <script>
+        // ============================================
+        // FAZA 1: 15 NIVOA (150 RIJEČI)
+        // ============================================
+        const phase1Categories = [
+            {category: "Životinje", words: [{w:"PAS",h:"Čuva kuću"},{w:"MAČKA",h:"Mazi se"},{w:"PTICA",h:"Leti"},{w:"RIBA",h:"Pliva"},{w:"KONJ",h:"Trči"},{w:"KRAVA",h:"Mlijeko"},{w:"SVINJA",h:"Valja se"},{w:"OVCA",h:"Vuna"},{w:"KOKOŠ",h:"Jaja"},{w:"PATKA",h:"Jezero"}]},
+            {category: "Voće", words: [{w:"JABUKA",h:"Crveno"},{w:"KRUŠKA",h:"Slatko"},{w:"ŠLJIVA",h:"Rakija"},{w:"BRESKVA",h:"Dlakavo"},{w:"VIŠNJA",h:"Kiselo"},{w:"JAGODA",h:"Sjemenke"},{w:"MALINA",h:"Šumsko"},{w:"KUPINA",h:"Crna"},{w:"GROŽĐE",h:"Vino"},{w:"LIMUN",h:"Kiselo"}]},
+            {category: "Povrće", words: [{w:"KROMPIR",h:"Pomfrit"},{w:"PARADAJZ",h:"Crveni"},{w:"KRASTAVAC",h:"Zeleni"},{w:"MRKVA",h:"Narančasta"},{w:"LUK",h:"Miris"},{w:"BIJELI",h:"Luk"},{w:"PAPRIKA",h:"Ljuta"},{w:"KUPUS",h:"Salata"},{w:"SPANAĆ",h:"Popeye"},{w:"GRAŠAK",h:"Grašci"}]},
+            {category: "Boje", words: [{w:"CRVENI",h:"Ruža"},{w:"PLAVI",h:"Nebо"},{w:"ZELENI",h:"Trava"},{w:"ŽUTI",h:"Sunce"},{w:"CRNI",h:"Noć"},{w:"BIJELI",h:"Snijeg"},{w:"ROZI",h:"Ružičasta"},{w:"NARANČASTI",h:"Pomorandža"},{w:"LJUBIČASTI",h:"Lavanda"},{w:"SIVI",h:"Oblak"}]},
+            {category: "Tijelo", words: [{w:"GLAVA",h:"Mozak"},{w:"OKO",h:"Vid"},{w:"UHO",h:"Sluh"},{w:"NOS",h:"Mir"},{w:"USTA",h:"Jelo"},{w:"RUKA",h:"Hvatanje"},{w:"NOGA",h:"Hodanje"},{w:"SRCE",h:"Kucanje"},{w:"KOSA",h:"Glava"},{w:"PRST",h:"Deset"}]},
+            {category: "Odjeća", words: [{w:"MAJICA",h:"Ljeto"},{w:"HLACE",h:"Noge"},{w:"SUKnja",h:"Djevojke"},{w:"KAPUT",h:"Zima"},{w:"JAKNA",h:"Kratki"},{w:"CIPELE",h:"Noge"},{w:"ČARAPE",h:"Tople"},{w:"KAPA",h:"Glava"},{w:"RUKAVICE",h:"Ruke"},{w:"ŠAL",h:"Vrat"}]},
+            {category: "Hrana", words: [{w:"HLJEB",h:"Pekara"},{w:"MLIJEKO",h:"Pijenje"},{w:"SIR",h:"Mlijeko"},{w:"JAJE",h:"Kokoš"},{w:"MESO",h:"Životinja"},{w:"RIBA",h:"Voda"},{w:"SUPA",h:"Toplo"},{w:"SALATA",h:"Povrće"},{w:"PIZZA",h:"Italija"},{w:"PASTA",h:"Testenina"}]},
+            {category: "Pića", words: [{w:"VODA",h:"Život"},{w:"SOK",h:"Voće"},{w:"ČAJ",h:"Toplo"},{w:"KAFA",h:"Ujutru"},{w:"VINO",h:"Grožđe"},{w:"PIVO",h:"Hmelj"},{w:"MINERALNA",h:"Gas"},{w:"KAKAO",h:"Čokolada"},{w:"MLIJEKO",h:"Zubi"},{w:"LIMUNADA",h:"Limun"}]},
+            {category: "Kuća", words: [{w:"SOBA",h:"Prostor"},{w:"KUHINJA",h:"Hrana"},{w:"KUPATILO",h:"Tuš"},{w:"SPAVAĆA",h:"Spavanje"},{w:"DNEVNI",h:"Sjedenje"},{w:"STO",h:"Jelo"},{w:"STOLICA",h:"Sjedenje"},{w:"KREVET",h:"Spavanje"},{w:"ORMAR",h:"Odjeća"},{w:"FOTELJA",h:"Meko"}]},
+            {category: "Predmeti", words: [{w:"TELEFON",h:"Zvоn"},{w:"TELEVIZOR",h:"Slika"},{w:"RAČUNAR",h:"Rad"},{w:"SAT",h:"Vrijeme"},{w:"LAMPA",h:"Svjetlost"},{w:"KNJIGA",h:"Čitanje"},{w:"NOVINE",h:"Vijesti"},{w:"OLOVKA",h:"Pisanje"},{w:"SVESKA",h:"Bilješke"},{w:"TORBA",h:"Nošenje"}]},
+            {category: "Priroda", words: [{w:"SUNCE",h:"Grijanje"},{w:"MJESEC",h:"Noć"},{w:"ZVIJEZDA",h:"Svjetlost"},{w:"OBLAK",h:"Nebo"},{w:"KIŠA",h:"Padanje"},{w:"SNIJEG",h:"Hladno"},{w:"VJETAR",h:"Puhanje"},{w:"TIJELO",h:"Nebesko"},{w:"NEBO",h:"Plavo"},{w:"ZEMLJA",h:"Planeta"}]},
+            {category: "Drveće", words: [{w:"HRAST",h:"Jako"},{w:"BREZA",h:"Bijelo"},{w:"JELA",h:"Četina"},{w:"BOR",h:"Igle"},{w:"LIPA",h:"Med"},{w:"TOPOLA",h:"Visoko"},{w:"RUŽA",h:"Cvijet"},{w:"LALA",h:"Proljeće"},{w:"TRAVA",h:"Zeleno"},{w:"DETELINA",h:"Sretno"}]},
+            {category: "BiH Gradovi", words: [{w:"SARAJEVO",h:"Glavni"},{w:"BANJALUKA",h:"Vrbas"},{w:"MOSTAR",h:"Most"},{w:"TUZLA",h:"So"},{w:"ZENICA",h:"Željezo"},{w:"BIHAĆ",h:"Una"},{w:"PRIJEDOR",h:"Kozara"},{w:"DOBOJ",h:"Raskrsnica"},{w:"TRAVNIK",h:"Vezir"},{w:"LIVNO",h:"Hercegovina"}]},
+            {category: "Evropa", words: [{w:"PARIZ",h:"Francuska"},{w:"RIM",h:"Italija"},{w:"LONDON",h:"Engleska"},{w:"BERLIN",h:"Njemačka"},{w:"MADRID",h:"Španija"},{w:"BEČ",h:"Austrija"},{w:"PRAG",h:"Češka"},{w:"BUDIMPEŠTA",h:"Mađarska"},{w:"VARŠAVA",h:"Poljska"},{w:"ATIENA",h:"Grčka"}]},
+            {category: "Svijet", words: [{w:"NJUJORK",h:"USA"},{w:"TOKIO",h:"Japan"},{w:"SIDNEJ",h:"Australija"},{w:"KAIRO",h:"Egipat"},{w:"MOSKVA",h:"Rusija"},{w:"PEKING",h:"Kina"},{w:"DUBAI",h:"UAE"},{w:"RIO",h:"Brazil"},{w:"ISTANBUL",h:"Turska"},{w:"JERUSALEM",h:"Izrael"}]}
+        ];
+
+        // ============================================
+        // BONUS: 35 NIVOA (350+ RIJEČI)
+        // ============================================
+        const bonusCategories = [
+            {category: "Sport", words: [{w:"FUDBAL",h:"Noga"},{w:"KOSARKA",h:"Koš"},{w:"TENIS",h:"Reket"},{w:"PLIVANJE",h:"Voda"},{w:"ATLETICA",h:"Trčanje"},{w:"BOKS",h:"Rukavice"},{w:"SKIJANJE",h:"Snijeg"},{w:"GIMNASTIKA",h:"Sprave"},{w:"ODBOJKA",h:"Mreža"},{w:"BEJZBOL",h:"Palica"}]},
+            {category: "Filmovi", words: [{w:"TITANIK",h:"Brod"},{w:"AVATAR",h:"Plavi"},{w:"BATMAN",h:"Šišmiš"},{w:"SUPERMEN",h:"Heroj"},{w:"HARRY",h:"Potter"},{w:"GOSPODAR",h:"Prstenova"},{w:"STAR",h:"Wars"},{w:"JURSKI",h:"Park"},{w:"LEDENO",h:"Doba"},{w:"SHREK",h:"Zeleni"}]},
+            {category: "Nauka", words: [{w:"FIZIKA",h:"Sile"},{w:"HEMIJA",h:"Elementi"},{w:"BIOLOGIJA",h:"Živa"},{w:"MATEMATIKA",h:"Brojevi"},{w:"ASTRONOMIJA",h:"Zvijezde"},{w:"GEOLOGIJA",h:"Zemlja"},{w:"HISTORIJA",h:"Prošlost"},{w:"GEOGRAFIJA",h:"Zemljopis"},{w:"PSIHOLOGIJA",h:"Um"},{w:"MEDICINA",h:"Liječenje"}]},
+            {category: "Tehnologija", words: [{w:"KOMPJUTER",h:"Računar"},{w:"INTERNET",h:"Mreža"},{w:"TELEFON",h:"Mobilni"},{w:"TABLET",h:"Ekran"},{w:"KAMERA",h:"Slika"},{w:"ROBOT",h:"Automat"},{w:"DRON",h:"Leti"},{w:"SATELIT",h:"Orbita"},{w:"LASER",h:"Zraka"},{w:"KVARC",h:"Sat"}]},
+            {category: "Glazba", words: [{w:"GITARA",h:"Žice"},{w:"PIJANO",h:"Dirke"},{w:"BUBANJ",h:"Udaraljke"},{w:"VIOLINA",h:"Gudalo"},{w:"FLAUTA",h:"Duvaljka"},{w:"TRUBA",h:"Lim"},{w:"HARMONIKA",h:"Meh"},{w:"BAS",h:"Duboko"},{w:"SAKSOFON",h:"Džez"},{w:"KONCERT",h:"Nastup"}]},
+            {category: "Automobili", words: [{w:"MERCEDES",h:"Njemačka"},{w:"BMW",h:"Bavarska"},{w:"AUDI",h:"Krugovi"},{w:"WV",h:"Buba"},{w:"FIAT",h:"Italija"},{w:"TOYOTA",h:"Japan"},{w:"HONDA",h:"Motor"},{w:"FORD",h:"Amerika"},{w:"PEUGEOT",h:"Francuska"},{w:"ŠKODA",h:"Češka"}]},
+            {category: "Planine", words: [{w:"EVEREST",h:"Najviša"},{w:"KILIMANDZARO",h:"Afrika"},{w:"FUJI",h:"Japan"},{w:"MONBLAN",h:"Alpi"},{w:"Olimp",h:"Grčka"},{w:"TARA",h:"Srbija"},{w:"KOPAONIK",h:"Ski"},{w:"DURMITOR",h:"Crna Gora"},{w:"BJEŠLACI",h:"Albanija"},{w:"TRIGLAV",h:"Slovenija"}]},
+            {category: "Rijeke", words: [{w:"DUNAV",h:"Beograd"},{w:"SAVA",h:"Ušće"},{w:"TISA",h:"Vojvodina"},{w:"MORAVA",h:"Velika"},{w:"DRINA",h:"Mojkovać"},{w:"VOLGA",h:"Rusija"},{w:"TIBAR",h:"Rim"},{w:"SEINA",h:"Pariz"},{w:"TEMZA",h:"London"},{w:"NILL",h:"Egipat"}]},
+            {category: "More", words: [{w:"JADRAN",h:"Hrvatska"},{w:"EGEJ",h:"Grčka"},{w:"CRNO",h:"Istanbul"},{w:"SREDOZEMNO",h:"Evropa"},{w:"CRVENO",h:"Afrika"},{w:"BALTIČKO",h:"Sjever"},{w:"SEVERNO",h:"Led"},{w:"JUŽNO",h:"Antarktik"},{w:"ATLANSKO",h:"Amerika"},{w:"Tihi",h:"Najveći"}]},
+            {category: "Ostrva", words: [{w:"MALTA",h:"Sredozemlje"},{w:"KIPAR",h:"Turaka"},{w:"KRETА",h:"Grčka"},{w:"RODOS",h:"Sunce"},{w:"SICILIJA",h:"Italija"},{w:"SARDINIJA",h:"Italija"},{w:"KORZIKA",h:"Francuska"},{w:"HAVAII",h:"USA"},{w:"BAHAMI",h:"Karibi"},{w:"FIĐI",h:"Pacifik"}]},
+            {category: "Kuhinja", words: [{w:"NOŽ",h:"Siječe"},{w:"VILJUŠKA",h:"Buša"},{w:"KAŠIKA",h:"Jede"},{w:"TANJIR",h:"Hrana"},{w:"ŠERPA",h:"Kuha"},{w:"TAVA",h:"Prži"},{w:"DASKA",h:"Siječe"},{w:"RIBALJKA",h:"Riba"},{w:"ČAŠA",h:"Pije"},{w:"SOLJICA",h:"Kafa"}]},
+            {category: "Vrtlarstvo", words: [{w:"LOPATA",h:"Kopa"},{w:"MOTIKA",h:"Kopa"},{w:"SEKAČA",h:"Siječe"},{w:"KANTA",h:"Voda"},{w:"MLAZNICA",h:"Zalijeva"},{w:"SEME",h:"Sadi"},{w:"SADNICA",h:"Biljka"},{w:"DJUBRIVO",h:"Hrana"},{w:"BAŠTA",h:"Cvjijeće"},{w:"Rasadnik",h:"Mladice"}]},
+            {category: "Zanimanja", words: [{w:"LEKAR",h:"Liječi"},{w:"PROFESOR",h:"Uči"},{w:"VATROGASAC",h:"Gasi"},{w:"POLICAJAC",h:"Čuva"},{w:"KUVAR",h:"Kuha"},{w:"PEKAR",h:"Pecivo"},{w:"FRIzer",h:"Šiša"},{w:"MEHANIČAR",h:"Popravlja"},{w:"ELEKTRIČAR",h:"Struja"},{w:"GRADJEVINAR",h:"Zida"}]},
+            {category: "Instrumenti", words: [{w:"METAR",h:"Mjeri"},{w:"VAGA",h:"Težina"},{w:"TERMOMETAR",h:"Temperatura"},{w:"ŠIPKARA",h:"Dužina"},{w:"KUTOMJER",h:"Kut"},{w:"KOMPAS",h:"Smjer"},{w:"PUŠKOMJER",h:"Pritisak"},{w:"AMFEMETAR",h:"Struja"},{w:"VOLTMETAR",h:"Napon"},{w:"OSILOSKOP",h:"Val"}]},
+            {category: "Likovi", words: [{w:"MIKI",h:"Maus"},{w:"PATKА",h:"Daisy"},{w:"ŠILJA",h:"Pas"},{w:"SNJEŽANA",h:"Sedam"},{w:"PEPE",h:"LAV"},{w:"TOM",h:"Mačak"},{w:"JERI",h:"Miš"},{w:"SREĆKO",h:"Zec"},{w:"POPEYE",h:"Spanac"},{w:"SPIDERMAN",h:"Pauk"}]},
+            {category: "Biljke", words: [{w:"RAŽANJ",h:"Začin"},{w:"BOSILJAK",h:"Začin"},{w:"RUZMARIN",h:"Začin"},{w:"MAJČINA",h:"Dusišica"},{w:"KAMILICA",h:"Čaj"},{w:"MENTA",h:"Svježa"},{w:"MELISA",h:"Miris"},{w:"LAVANDA",h:"Miris"},{w:"NEVEN",h:"Lijek"},{w:"ARNIKA",h:"Modrice"}]},
+            {category: "Konzerve", words: [{w:"PASULJ",h:"Grah"},{w:"GRAŠAK",h:"Zeleni"},{w:"KUKURUZ",h:"Žuti"},{w:"PARADAJZ",h:"Pelat"},{w:"RIBA",h:"Sardina"},{w:"TUNA",h:"Morska"},{w:"PAŠTETA",h:"Mesa"},{w:"SOS",h:"Umak"},{w:"KOMPOT",h:"Voće"},{w:"DŽEM",h:"Slatko"}]},
+            {category: "Slastice", words: [{w:"ČOKOLADA",h:"Slatko"},{w:"KEKS",h:"Hrustav"},{w:"KOLAČ",h:"Torta"},{w:"SLADOLED",h:"Hladno"},{w:"BOMBON",h:"Slatko"},{w:"VAFL",h:"Kornet"},{w:"PUDING",h:"Desert"},{w:"TIRAMISU",h:"Italija"},{w:"BAKLAВA",h:"Slojevi"},{w:"KREMPITA",h:"Krema"}]},
+            {category: "Zimnica", words: [{w:"KISELI",h:"Krastavci"},{w:"AJVAR",h:"Paprika"},{w:"ĐUVЕЧ",h:"Povrće"},{w:"SALATA",h:"Šopska"},{w:"TURŠIJA",h:"Miješano"},{w:"PEKMEZ",h:"Šljiva"},{w:"MED",h:"Pčele"},{w:"RAKIJA",h:"Voće"},{w:"SIRUP",h:"Gusti"},{w:"SOK",h:"Zimnica"}]},
+            {category: "Posuđe", words: [{w:"ČINIJA",h:"Supa"},{w:"TANJIR",h:"Jelo"},{w:"ČAŠA",h:"Piće"},{w:"SOLJICA",h:"Kafa"},{w:"ČAŠICA",h:"Rakija"},{w:"POSLUŽAVNIK",h:"Nosi"},{w:"VINČANJ",h:"Otvara"},{w:"KUTLAČA",h:"Miješa"},{w:"CEDILJKA",h:"Procijedi"},{w:"RENDE",h:"Rende"}]},
+            {category: "Alati", words: [{w:"ČEKIĆ",h:"Tuče"},{w:"KLJUČ",h:"Otvára"},{w:"ŠRAFCIGER",h:"Zavrtanje"},{w:"KLIJEŠTA",h:"Hvata"},{w:"PILA",h:"Siječe"},{w:"BUŠILICA",h:"Rupe"},{w:"BRUSILICA",h:"Gladi"},{w:"MЕТАR",h:"Mjeri"},{w:"LIBELA",h:"Ravno"},{w:"KLETA",h:"Stezanje"}]},
+            {category: "Materijali", words: [{w:"DRVO",h:"Stablo"},{w:"METAL",h:"Ruda"},{w:"PLASTIKA",h:"Umjetna"},{w:"STAKLO",h:"Prozirno"},{w:"GVOŽĐE",h:"Teško"},{w:"ALUMINIJUM",h:"Lahko"},{w:"BAKAR",h:"Provodi"},{w:"BETON",h:"Gradi"},{w:"CIGLA",h:"Zida"},{w:"KERAMIKA",h:"Pločice"}]},
+            {category: "Površine", words: [{w:"ZID",h:"Vertikalno"},{w:"POD",h:"Hodanje"},{w:"PLAFON",h:"Gore"},{w:"KROV",h:"Krovište"},{w:"FASADA",h:"Spoljašnja"},{w:"TЕRASA",h:"Odmor"},{w:"BALKON",h:"Izgled"},{w:"DVORIŠTE",h:"Iza"},{w:"BAŠTA",h:"Cvjijeće"},{w:"PARKING",h:"Auto"}]},
+            {category: "Osvjetljenje", words: [{w:"SIJALICA",h:"Svijetli"},{w:"LAMPA",h:"Stolna"},{w:"LUSTER",h:"Viseća"},{w:"REFLEKTOR",h:"Jako"},{w:"NEONKA",h:"Cijev"},{w:"HALOGEN",h:"Toplo"},{w:"LED",h:"Štedljiva"},{w:"SUMA",h:"Noć"},{w:"SVIJEĆA",h:"Plamen"},{w:"BAKTALJON",h:"Plamen"}]},
+            {category: "Grijanje", words: [{w:"RADIJATOR",h:"Topao"},{w:"PEĆ",h:"Drva"},{w:"KAMIN",h:"Vatra"},{w:"KALORIFER",h:"Topao"},{w:"GRIJALICA",h:"Struja"},{w:"KLIMA",h:"Hlađenje"},{w:"TERMOSTAT",h:"Regulacija"},{w:"BOJLER",h:"Voda"},{w:"PODNO",h:"Ispod"},{w:"SOLARNO",h:"Sunce"}]},
+            {category: "Dnevne sobe", words: [{w:"SOFA",h:"Sjedište"},{w:"FOTELJA",h:"Naslonjač"},{w:"TABURE",h:"Nogе"},{w:"STO",h:"Stakleni"},{w:"TV",h:"Gledanje"},{w:"POLICA",h:"Knjige"},{w:"VITRINA",h:"Staklo"},{w:"TEPIH",h:"Pod"},{w:"ZAVJESA",h:"Prozor"},{w:"SLIKA",h:"Zid"}]},
+            {category: "Spavaće sobe", words: [{w:"KREVET",h:"Spavanje"},{w:"DUŠEK",h:"Mekano"},{w:"JASTUK",h:"Glava"},{w:"PREKRIVAČ",h:"Toplo"},{w:"ORMAR",h:"Odjeća"},{w:"KOMODA",h:"Fioke"},{w:"TOALETNI",h:"Sto"},{w:"NOĆNI",h:"Ormarić"},{w:"OGLEDALO",h:"Vidi"},{w:"SVJETILJKA",h:"Noć"}]},
+            {category: "Kupaonski", words: [{w:"KADA",h:"Kupanje"},{w:"TUŠ",h:"Mlaz"},{w:"LAVABO",h:"Umivanje"},{w:"WC",h:"Nužda"},{w:"BIDE",h:"Umivanje"},{w:"PEŠKIR",h:"Brisanje"},{w:"SAPUN",h:"Čistoća"},{w:"ŠAMPON",h:"Kosa"},{w:"ČETKA",h:"Zubi"},{w:"PASTA",h:"Zubi"}]},
+            {category: "Kuhinjski", words: [{w:"ŠPORET",h:"Kuhanje"},{w:"RERNA",h:"Pečenje"},{w:"FRIŽIDER",h:"Hladno"},{w:"ZAMRZIVAČ",h:"Led"},{w:"MAŠINA",h:"Sudovi"},{w:"MIKSER",h:"Miješa"},{w:"TOSTER",h:"Hljeb"},{w:"KAFE",h:"Aparat"},{w:"USISAVAČ",h:"Čisti"},{w:"KANTA",h:"Smeće"}]},
+            {category: "Školski", words: [{w:"TABLA",h:"Pisanje"},{w:"KREDA",h:"Bijela"},{w:"GUMICA",h:"Briše"},{w:"PENAL",h:"Olovke"},{w:"RANAC",h:"Leđa"},{w:"PRIBOR",h:"Geometrija"},{w:"ŠESTAR",h:"Krug"},{w:"TROKT",h:"Ugaonik"},{w:"LENJIR",h:"Dužina"},{w:"MAKAZE",h:"Siječe"}]},
+            {category: "Uredske", words: [{w:"STOLICA",h:"Stolica"},{w:"STO",h:"Radni"},{w:"RAČUNAR",h:"Posao"},{w:"ŠTAMPAČ",h:"Papir"},{w:"TELEFON",h:"Poziv"},{w:"FAX",h:"Slanje"},{w:"REGISTRATOR",h:"Dokumenti"},{w:"KLAMERICA",h:"Spaja"},{w:"HEFTALICA",h:"Spaja"},{w:"LIMENKA",h:"Olovke"}]},
+            {category: "Medicinske", words: [{w:"STETOSKOP",h:"Sluša"},{w:"TERMOMETAR",h:"Temperatura"},{w:"TENSIOMETAR",h:"Pritisak"},{w:"IGLA",h:"Ubada"},{w:"ŠPRIC",h:"Lijek"},{w:"FLASTER",h:"Zakrpa"},{w:"BINT",h:"Vezanje"},{w:"ALKOгол",h:"Dezinfekcija"},{w:"MASKA",h:"Zaštita"},{w:"RUKAVICE",h:"Sterilno"}]},
+            {category: "Vrtne", words: [{w:"KLUPA",h:"Sjedište"},{w:"STO",h:"Baštenski"},{w:"LEŽALJKA",h:"Odmor"},{w:"SUNCОBRAN",h:"Sjena"},{w:"ROŠTILJ",h:"Meso"},{w:"BAŠTENSKA",h:"Crijevо"},{w:"KANTA",h:"Smeće"},{w:"METLA",h:"Čisti"},{w:"LOPATA",h:"Kopa"},{w:"MOTIKA",h:"Kopa"}]},
+            {category: "Sportski tereni", words: [{w:"TEREN",h:"Igra"},{w:"GOL",h:"Mreža"},{w:"KOS",h:"Obruč"},{w:"MREŽA",h:"Preko"},{w:"BANDERE",h:"Kut"},{w:"KLUPA",h:"Rezerve"},{w:"SUDIJA",h:"Sudi"},{w:"NAVIJАČI",h:"Podrška"},{w:"TRIBINE",h:"Gledaoci"},{w:"SVLАČIONICA",h:"Odjeca"}]}
+        ];
+
+        // ============================================
+        // GLOBALNE VARIJABLE
+        // ============================================
+        let currentPhase = 1;
+        let gameData = [];
+        let currentLevel = 0;
+        let currentWordIndex = 0;
+        let score = 0;
+        let selected = [];
+        let canvas, ctx;
+        let currentLetters = [];
+        let letterPositions = [];
+        let wordStartTime = null;
+        let wordTimerInterval = null;
+        let hasSavedGame = false;
+
+        // ============================================
+        // ZVUKOVI
+        // ============================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'success') {
+                oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'error') {
+                oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+                oscillator.frequency.linearRampToValueAtTime(150, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'click') {
+                oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'bonus') {
+                oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+                oscillator.frequency.setValueAtTime(554, audioCtx.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(659, audioCtx.currentTime + 0.2);
+                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 1);
+            }
+        }
+
+        // ============================================
+        // LOCAL STORAGE
+        // ============================================
+        function saveGame() {
+            const gameState = {
+                currentPhase: currentPhase,
+                currentLevel: currentLevel,
+                currentWordIndex: currentWordIndex,
+                score: score,
+                isBonusUnlocked: currentPhase === 2,
+                timestamp: Date.now()
+            };
+            localStorage.setItem('wordConnectSave', JSON.stringify(gameState));
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('wordConnectSave');
+            if (!saved) return null;
+            return JSON.parse(saved);
+        }
+
+        function clearSavedGame() {
+            localStorage.removeItem('wordConnectSave');
+        }
+
+        // ============================================
+        // INICIJALIZACIJA
+        // ============================================
+        function checkSavedGame() {
+            const saved = loadGame();
+            if (saved) {
+                hasSavedGame = true;
+                document.getElementById('startSection').style.display = 'none';
+                document.getElementById('continueSection').style.display = 'block';
+                
+                const totalLevel = saved.currentPhase === 2 ? 
+                    saved.currentLevel + 16 : saved.currentLevel + 1;
+                document.getElementById('savedLevel').textContent = totalLevel;
+                document.getElementById('savedScore').textContent = saved.score;
+            }
+        }
+
+        // ============================================
+        // START IGRE
+        // ============================================
+        function startGame() {
+            document.getElementById('startSection').style.display = 'none';
+            document.getElementById('gameStats').style.display = 'flex';
+            document.getElementById('gameControls').style.display = 'flex';
+            document.getElementById('wordTimerBox').style.display = 'block';
+            document.getElementById('hint').textContent = 'Povežite slova!';
+            
+            clearSavedGame();
+            initGame();
+        }
+
+        function continueGame() {
+            const saved = loadGame();
+            if (!saved) return;
+
+            currentPhase = saved.currentPhase;
+            currentLevel = saved.currentLevel;
+            currentWordIndex = saved.currentWordIndex;
+            score = saved.score;
+
+            document.getElementById('continueSection').style.display = 'none';
+            document.getElementById('gameStats').style.display = 'flex';
+            document.getElementById('gameControls').style.display = 'flex';
+            document.getElementById('wordTimerBox').style.display = 'block';
+            document.getElementById('hint').textContent = 'Povežite slova!';
+
+            if (currentPhase === 2) {
+                document.body.classList.add('bonus-phase');
+                gameData = shuffleArray([...bonusCategories]);
+            } else {
+                gameData = shuffleArray([...phase1Categories]);
+            }
+
+            canvas = document.getElementById('canvas');
+            ctx = canvas.getContext('2d');
+            resize();
+            window.addEventListener('resize', resize);
+            loadWord();
+        }
+
+        function startNewGame() {
+            clearSavedGame();
+            document.getElementById('continueSection').style.display = 'none';
+            startGame();
+        }
+
+        // ============================================
+        // TAJMERI
+        // ============================================
+        function startWordTimer() {
+            wordStartTime = Date.now();
+            if (wordTimerInterval) clearInterval(wordTimerInterval);
+            wordTimerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - wordStartTime) / 1000);
+                document.getElementById('wordTimer').textContent = formatTime(elapsed);
+            }, 1000);
+        }
+
+        function stopTimers() {
+            if (wordTimerInterval) clearInterval(wordTimerInterval);
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // ============================================
+        // GAME FUNKCIJE
+        // ============================================
+        function initGame() {
+            gameData = shuffleArray([...phase1Categories]);
+            canvas = document.getElementById('canvas');
+            ctx = canvas.getContext('2d');
+            resize();
+            window.addEventListener('resize', resize);
+            loadWord();
+        }
+
+        function resize() {
+            const container = document.getElementById('container');
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function loadWord() {
+            const levelData = gameData[currentLevel];
+            const wordData = levelData.words[currentWordIndex];
+            
+            document.getElementById('category').textContent = 
+                `${currentPhase === 2 ? '🎁 BONUS: ' : ''}${levelData.category}`;
+            document.getElementById('hint').textContent = "💡 " + wordData.h;
+            document.getElementById('wordBox').textContent = "";
+            document.getElementById('wordBox').className = "";
+            document.getElementById('level').textContent = currentLevel + 1;
+            document.getElementById('wordCount').textContent = `${currentWordIndex + 1}/10`;
+            document.getElementById('score').textContent = score;
+            
+            selected = [];
+            currentLetters = shuffleArray(wordData.w.split(''));
+            generateRandomPositions(currentLetters.length);
+            createButtons();
+            draw();
+            updateProgress();
+            startWordTimer();
+            
+            // Auto-save nakon svake riječi
+            saveGame();
+        }
+
+        function generateRandomPositions(count) {
+            letterPositions = [];
+            const radius = 100;
+            const cx = 130;
+            const cy = 130;
+            
+            let angles = [];
+            for (let i = 0; i < count; i++) {
+                angles.push((i / count) * Math.PI * 2);
+            }
+            angles = shuffleArray(angles);
+            
+            angles.forEach(angle => {
+                const r = radius + (Math.random() * 20 - 10);
+                letterPositions.push({
+                    x: cx + r * Math.cos(angle),
+                    y: cy + r * Math.sin(angle)
+                });
+            });
+        }
+
+        function createButtons() {
+            const box = document.getElementById('buttons');
+            box.innerHTML = '';
+            currentLetters.forEach((letter, i) => {
+                const pos = letterPositions[i];
+                const btn = document.createElement('button');
+                btn.className = 'letter-btn';
+                btn.textContent = letter;
+                btn.style.left = pos.x + 'px';
+                btn.style.top = pos.y + 'px';
+                btn.dataset.letter = letter;
+                btn.dataset.x = pos.x;
+                btn.dataset.y = pos.y;
+                btn.onclick = () => addLetter(btn);
+                box.appendChild(btn);
+            });
+        }
+
+        function addLetter(btn) {
+            if(btn.classList.contains('selected')) return;
+            playSound('click');
+            btn.classList.add('selected');
+            selected.push({
+                el: btn,
+                letter: btn.dataset.letter,
+                x: parseFloat(btn.dataset.x),
+                y: parseFloat(btn.dataset.y)
+            });
+            draw();
+            document.getElementById('wordBox').textContent = selected.map(s => s.letter).join('');
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if(selected.length < 2) return;
+            ctx.beginPath();
+            ctx.strokeStyle = currentPhase === 2 ? '#f5576c' : '#667eea';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            selected.forEach((s, i) => {
+                if(i === 0) ctx.moveTo(s.x, s.y);
+                else ctx.lineTo(s.x, s.y);
+            });
+            ctx.stroke();
+        }
+
+        function check() {
+            const formed = selected.map(s => s.letter).join('');
+            const target = gameData[currentLevel].words[currentWordIndex].w;
+            
+            if(formed === target) {
+                playSound('success');
+                document.getElementById('wordBox').className = "success";
+                score += formed.length * 10;
+                setTimeout(() => nextWord(), 800);
+            } else {
+                playSound('error');
+                document.getElementById('wordBox').className = "error";
+                setTimeout(() => reset(), 600);
+            }
+        }
+
+        function nextWord() {
+            currentWordIndex++;
+            
+            if(currentWordIndex >= 10) {
+                currentLevel++;
+                currentWordIndex = 0;
+                
+                if(currentLevel >= gameData.length) {
+                    // KRAJ FAZE
+                    stopTimers();
+                    
+                    if (currentPhase === 1) {
+                        showPhase1Complete();
+                    } else {
+                        showGameComplete();
+                    }
+                    return;
+                }
+            }
+            loadWord();
+        }
+
+        function showPhase1Complete() {
+            playSound('bonus');
+            document.getElementById('phase1CompleteModal').classList.add('show');
+        }
+
+        function showGameComplete() {
+            playSound('bonus');
+            clearSavedGame(); // Igra završena, brišemo save
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameCompleteModal').classList.add('show');
+        }
+
+        function unlockBonus() {
+            document.getElementById('phase1CompleteModal').classList.remove('show');
+            
+            currentPhase = 2;
+            currentLevel = 0;
+            currentWordIndex = 0;
+            
+            // Promijeni boje
+            document.body.classList.add('bonus-phase');
+            
+            // Dodaj bonus kategorije
+            gameData = shuffleArray([...bonusCategories]);
+            
+            alert(`🎉 BONUS OTKLJUČAN!\n\nDobili ste ${bonusCategories.length} novih nivoa sa 350+ riječi!\nUkupno: ${gameData.length} nivoa\n\nNova tema aktivirana!`);
+            
+            saveGame();
+            loadWord();
+        }
+
+        function shuffleLetters() {
+            playSound('click');
+            generateRandomPositions(currentLetters.length);
+            document.querySelectorAll('.letter-btn').forEach((btn, i) => {
+                const pos = letterPositions[i];
+                btn.style.left = pos.x + 'px';
+                btn.style.top = pos.y + 'px';
+                btn.dataset.x = pos.x;
+                btn.dataset.y = pos.y;
+            });
+            draw();
+        }
+
+        function undo() {
+            if(selected.length === 0) return;
+            playSound('click');
+            const last = selected.pop();
+            last.el.classList.remove('selected');
+            draw();
+            document.getElementById('wordBox').textContent = selected.map(s => s.letter).join('');
+        }
+
+        function reset() {
+            selected.forEach(s => s.el.classList.remove('selected'));
+            selected = [];
+            draw();
+            document.getElementById('wordBox').textContent = '';
+            document.getElementById('wordBox').className = '';
+        }
+
+        function updateProgress() {
+            const total = 15 * 10; // Faza 1 ima 15 nivoa
+            const current = (currentLevel * 10) + currentWordIndex;
+            const progress = Math.min((current / total) * 100, 100);
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        // Provjeri ima li spremljena igra prilikom učitavanja
+        checkSavedGame();
+    </script>
+
+</body>
+</html>
